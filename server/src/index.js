@@ -3,9 +3,9 @@ import http from 'http';
 import https from 'https';
 import Koa from 'koa';
 import { Server } from 'socket.io';
-import KoaBody from 'koa-body';
+import { koaBody as KoaBody } from 'koa-body';
 import cors from 'kcors';
-import Router from 'koa-router';
+import Router from '@koa/router';
 import crypto from 'crypto';
 import koaStatic from 'koa-static';
 import koaSend from 'koa-send';
@@ -23,7 +23,7 @@ const app = new Koa();
 const PORT = process.env.PORT || 3001;
 
 const router = new Router();
-const koaBody = new KoaBody();
+const koaBody = KoaBody();
 
 const appName = process.env.HEROKU_APP_NAME;
 const isReviewApp = /-pr-/.test(appName);
@@ -49,12 +49,13 @@ router.post('/abuse/:roomId', koaBody, async ctx => {
   if (process.env.ABUSE_FROM_EMAIL_ADDRESS && process.env.ABUSE_TO_EMAIL_ADDRESS) {
     const abuseForRoomExists = await store.get('abuse', roomId);
     if (!abuseForRoomExists) {
-      mailer.send({
+      // mailer is the default-exported function, not an object with .send()
+      await mailer({
         from: process.env.ABUSE_FROM_EMAIL_ADDRESS,
         to: process.env.ABUSE_TO_EMAIL_ADDRESS,
         subject: 'Darkwire Abuse Notification',
         text: `Room ID: ${roomId}`,
-      });
+      }).catch(() => {});
     }
   }
 

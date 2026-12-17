@@ -39,6 +39,12 @@ export class MemoryStore {
   }
 
   async inc(key, field, inc = 1) {
+    if (this.store[key] === undefined) {
+      this.store[key] = {};
+    }
+    if (this.store[key][field] === undefined) {
+      this.store[key][field] = 0;
+    }
     this.store[key][field] += inc;
     return this.store[key][field];
   }
